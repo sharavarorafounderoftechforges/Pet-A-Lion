@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>Pet the Lion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@700;900&display=swap">
+<style>
+/* One-screen toy: count on top, big lion in the middle, mood below. Single warm look on purpose. */
+:root{color-scheme:light;--sky:#ffd36b;--sun:#ffe9a8;--ink:#3b1d0f;--mane:#b4511c;--fur:#ffb53f;--pink:#ff6f7d;
+--display:'Chewy','Comic Sans MS',cursive;--body:'Nunito',system-ui,sans-serif}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 52%,var(--sun) 0 24%,var(--sky) 62%);color:var(--ink);font-family:var(--body);font-weight:700;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:400 clamp(2rem,8vw,3.2rem)/1 var(--display);margin:0}
+#count{font:400 clamp(3rem,14vw,5.5rem)/1 var(--display);font-variant-numeric:tabular-nums}
+#count.pop{animation:pop .18s}
+@keyframes pop{50%{transform:scale(1.18)}}
+#stage{flex:1;min-height:0;width:100%;max-width:640px;touch-action:none;cursor:none}
+svg{width:100%;height:100%;overflow:visible;display:block}
+#mood{font:400 1.5rem/1.2 var(--display);min-height:1.8rem;margin:0}
+.meter{width:min(320px,100%);height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff6;overflow:hidden}
+#fill{height:100%;width:0;background:var(--pink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+button{font:900 .95rem var(--body);color:var(--ink);background:#fff8e4;border:3px solid var(--ink);border-radius:99px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,#stage:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.fx{position:fixed;pointer-events:none;z-index:5;font:400 2rem var(--display);transform:translate(-50%,-50%);animation:float 1s ease-out forwards;color:var(--pink);-webkit-text-stroke:1px var(--ink)}
+@keyframes float{to{transform:translate(-50%,-180%) rotate(12deg);opacity:0}}
+#hand{position:fixed;left:0;top:0;width:76px;height:76px;pointer-events:none;z-index:6;display:none}
+.shake{animation:shake .1s linear 12}
+@keyframes shake{25%{transform:translate(-9px,5px)}75%{transform:translate(9px,-5px)}}
+#games{position:fixed;inset:0;z-index:4;background:#ffd36b;overflow:auto;display:flex;padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#games[hidden]{display:none}
+#box{margin:auto;width:min(420px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#box h2{font:400 2rem/1.1 var(--display);margin:0}
+#box p{margin:0;min-height:1.4em}
+.face{width:150px;height:150px;flex:none;overflow:visible}
+.big{font-size:1.3rem;padding:14px 30px;touch-action:none}
+#track{position:relative;width:100%;height:min(260px,34vh);border:3px solid var(--ink);border-radius:18px;background:#e8a94a}
+#me{position:absolute;left:50%;bottom:0;font-size:2.4rem;transform:translateX(-50%)}
+#cookie{width:min(300px,100%);aspect-ratio:1;touch-action:none;cursor:crosshair}
+#rope{position:relative;width:100%;height:12px;background:#8a5a2b;border:3px solid var(--ink);border-radius:9px;margin-block:24px}
+#rope::after{content:'';position:absolute;left:50%;top:-18px;height:48px;border-left:4px dashed var(--ink)}
+#knot{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:var(--pink);border:3px solid var(--ink);transform:translate(-50%,-50%);z-index:1}
+.ends{display:flex;justify-content:space-between;width:100%}
+#stones{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;padding:12px;box-sizing:border-box;background:#4aa9c9;border:3px solid var(--ink);border-radius:18px}
+#stones button{height:38px;padding:0}
+#stones button.safe{background:#7ed957}
+#stones button.bad{background:var(--pink)}
+@media (prefers-reduced-motion:reduce){.shake,#count.pop{animation:none}}
+</style>
+<main>
+  <h1>pet the lion</h1>
+  <div id="count" aria-live="polite">0</div>
+  <div id="stage" tabindex="0" role="button" aria-label="Pet the lion. Stroke with mouse or finger, or press space.">
+    <svg id="svg" viewBox="-220 -220 440 440" aria-hidden="true">
+      <g id="lion" stroke="#3b1d0f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <g id="mane"></g>
+        <g id="head">
+          <g id="earL"><circle cx="-98" cy="-92" r="38" fill="#ffb53f"/><circle cx="-98" cy="-92" r="18" fill="#ff8f6b" stroke="none"/></g>
+          <g id="earR"><circle cx="98" cy="-92" r="38" fill="#ffb53f"/><circle cx="98" cy="-92" r="18" fill="#ff8f6b" stroke="none"/></g>
+          <ellipse rx="122" ry="118" fill="#ffb53f"/>
+          <g id="blush" fill="#ff6f7d" stroke="none" opacity="0"><ellipse cx="-80" cy="22" rx="24" ry="13"/><ellipse cx="80" cy="22" rx="24" ry="13"/></g>
+          <g id="open" fill="#3b1d0f" stroke="none"><ellipse cx="-46" cy="-24" rx="13" ry="18"/><ellipse cx="46" cy="-24" rx="13" ry="18"/><circle cx="-41" cy="-31" r="5" fill="#fff"/><circle cx="51" cy="-31" r="5" fill="#fff"/></g>
+          <path id="happy" d="M-64-20q18-26 36 0M28-20q18-26 36 0" fill="none" stroke-width="7" display="none"/>
+          <path id="angry" d="M-72-58l46 18M72-58l-46 18" fill="none" stroke-width="9" display="none"/>
+          <g fill="#fff1c9"><circle cx="-31" cy="47" r="38"/><circle cx="31" cy="47" r="38"/></g>
+          <g id="mouth">
+            <path id="smile" d="M0 40v22M-26 68q13 18 26-6q13 24 26 6" fill="none"/>
+            <g id="roar" display="none"><ellipse cy="82" rx="42" ry="40" fill="#6d1f1f"/><ellipse cy="104" rx="24" ry="13" fill="#ff6f7d" stroke="none"/><path d="M-28 54l9 22 9-27zM28 54l-9 22-9-27z" fill="#fff" stroke-width="3"/></g>
+          </g>
+          <path id="nose" d="M-23 18q23-14 46 0q-6 22-23 28q-17-6-23-28z" fill="#7a3320"/>
+          <g fill="#3b1d0f" stroke="none"><circle cx="-42" cy="44" r="3.5"/><circle cx="-28" cy="56" r="3.5"/><circle cx="-50" cy="60" r="3.5"/><circle cx="42" cy="44" r="3.5"/><circle cx="28" cy="56" r="3.5"/><circle cx="50" cy="60" r="3.5"/></g>
+          <path d="M-66 46l-62-12M-66 62l-58 8M66 46l62-12M66 62l58 8" fill="none" stroke-width="3"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <p id="mood">he is waiting.</p>
+  <div class="meter" role="meter" aria-label="Lion happiness"><div id="fill"></div></div>
+  <div class="row"><button id="sound">sound: on</button><button id="share">copy my score</button><button id="play">play the lion games</button></div>
+</main>
+<div id="games" role="dialog" aria-label="The lion games" hidden><div id="box"></div></div>
+<svg id="hand" viewBox="0 0 80 80" aria-hidden="true"><path d="M22 74C6 58 4 46 10 43s11 7 15 11V15c0-8 11-8 11 0v22-28c0-8 11-8 11 0v29-24c0-8 11-8 11 0v28-16c0-8 11-8 11 0v30c0 12-6 20-12 22z" fill="#fff8e4" stroke="#3b1d0f" stroke-width="4" stroke-linejoin="round"/></svg>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),lion=$('lion'),head=$('head'),hand=$('hand');
+// mane: two rings of locks
+const NS='http://www.w3.org/2000/svg',locks=[];
+[[18,150,46,'#b4511c',0],[15,122,44,'#d9731f',12]].forEach(([n,d,r,c,off])=>{
+  for(let i=0;i<n;i++){const a=i*360/n+off,p=document.createElementNS(NS,'path');
+    p.setAttribute('d',`M0 ${-r*.8}C${d*.5} ${-r*1.2} ${d*.9} ${-r*.7} ${d+36} 8C${d*.9} ${r*.9} ${d*.5} ${r} 0 ${r*.8}Z`);
+    p.setAttribute('fill',c);$('mane').appendChild(p);locks.push([p,a]);}
+});
+let count=0;try{count=+localStorage.getItem('lionPets')||0}catch(e){}
+const show=()=>$('count').textContent=count.toLocaleString('en-US');show();
+
+let face=null,joy=0,rage=0,lastPet=-9e9,roarUntil=0,dist=0,last=null,tx=0,ty=0,x=0,y=0,muted=false;
+// audio, synthesised; browsers only allow it after a click or tap
+let ac,purr;
+function audio(){
+  if(muted)return;
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+      const o=ac.createOscillator(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),depth=ac.createGain();
+      purr=ac.createGain();purr.gain.value=0;o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=260;
+      am.gain.value=.5;lfo.frequency.value=23;depth.gain.value=.5;lfo.connect(depth).connect(am.gain);
+      o.connect(f).connect(am).connect(purr).connect(ac.destination);o.start();lfo.start();}
+    if(ac.state!=='running')ac.resume();
+  }catch(e){}
+}
+function roarSound(){
+  if(!ac||muted)return;
+  const t=ac.currentTime,len=1.3,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0,v=0;i<d.length;i++){v=(v+(Math.random()*2-1)*.12)*.97;d[i]=v*(.6+.4*Math.sin(i/ac.sampleRate*200))}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type='lowpass';
+  f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(180,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.9,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  s.connect(f).connect(g).connect(ac.destination);s.start();
+}
+function fx(txt,px,py){const e=document.createElement('div');e.className='fx';e.textContent=txt;e.style.left=px+'px';e.style.top=py+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function mid(){const r=stage.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,Math.min(r.width,r.height)/440]}
+function roar(){
+  const now=performance.now();roarUntil=now+1600;rage=0;joy=0;
+  const[cx,cy]=mid();fx('ROAAAR!',cx,cy-120*mid()[2]);document.body.lastElementChild.style.cssText+=';font-size:4rem;color:#fff8e4;-webkit-text-stroke:2px #3b1d0f';roarSound();
+  document.querySelector('main').classList.add('shake');setTimeout(()=>document.querySelector('main').classList.remove('shake'),1300);
+  navigator.vibrate&&navigator.vibrate([90,40,200]);
+}
+function pet(px,py){
+  if(performance.now()<roarUntil)return;
+  count++;show();try{localStorage.setItem('lionPets',count)}catch(e){}
+  const c=$('count');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+  joy=Math.min(100,joy+5);lastPet=performance.now();
+  if(count%3==0)fx('♥',px+(Math.random()*40-20),py-20);
+  if(count%100==0)fx(count+' pets!',innerWidth/2,innerHeight*.3);
+}
+function onLion(e){const[cx,cy,s]=mid();return Math.hypot(e.clientX-cx,e.clientY-cy)<200*s}
+function move(e){
+  if(e.pointerType==='mouse'){hand.style.display='block';hand.style.transform=`translate(${e.clientX-36}px,${e.clientY-20}px) rotate(${Math.sin(e.clientX/30)*14}deg)`}
+  if(!onLion(e)){last=null;tx=ty=0;return}
+  const[cx,cy,s]=mid(),now=performance.now();tx=(e.clientX-cx)/s;ty=(e.clientY-cy)/s;
+  if(last){const d=Math.hypot(e.clientX-last.x,e.clientY-last.y),speed=d/Math.max(8,now-last.t);
+    dist+=d;if(speed>2.6)rage+=d/45;
+    while(dist>70){dist-=70;pet(e.clientX,e.clientY)}
+    if(rage>45&&now>roarUntil)roar();}
+  last={x:e.clientX,y:e.clientY,t:now};
+}
+stage.addEventListener('pointermove',move);
+stage.addEventListener('pointerdown',e=>{audio();last=null;move(e);
+  if(!onLion(e))return;
+  const n=$('nose').getBoundingClientRect();
+  if(e.clientX>n.left-8&&e.clientX<n.right+8&&e.clientY>n.top-8&&e.clientY<n.bottom+8){fx('boop',e.clientX,e.clientY);rage+=8;if(rage>45)roar()}
+  else pet(e.clientX,e.clientY)});
+const leave=e=>{last=null;tx=ty=0;if(e.type==='pointerleave')hand.style.display='none'};
+['pointerleave','pointerup','pointercancel'].forEach(n=>stage.addEventListener(n,leave));
+stage.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();audio();const[cx,cy]=mid();pet(cx,cy-60)}});
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent='sound: '+(muted?'off':'on');if(muted){ac&&ac.suspend()}else audio()};
+$('share').onclick=()=>{const t=`i pet the lion ${count} times and survived 🦁`,b=$('share');
+  const fail=()=>{$('mood').textContent=t};
+  try{navigator.clipboard.writeText(t).then(()=>{b.textContent='copied!';setTimeout(()=>b.textContent='copy my score',1500)},fail)}catch(e){fail()}};
+
+let prev=performance.now();
+const vis=(id,on)=>$(id).setAttribute('display',on?'inline':'none');
+function tick(now){
+  const dt=Math.min(50,now-prev)/1000;prev=now;
+  const roaring=face==='roar'||now<roarUntil,petting=face==='sleep'||(!face&&!roaring&&now-lastPet<350);
+  rage=Math.max(0,rage-dt*14);if(!petting)joy=Math.max(0,joy-dt*9);
+  x+=((petting?tx:0)-x)*.12;y+=((petting?ty:0)-y)*.12;
+  const breathe=1+Math.sin(now/600)*.012;
+  lion.setAttribute('transform',`scale(${roaring?1.12:breathe})`);
+  head.setAttribute('transform',`translate(${x*.09} ${y*.09}) rotate(${x*.05})`);
+  locks.forEach(([p,a],i)=>p.setAttribute('transform',`rotate(${a+Math.sin(now/(roaring?30:petting?90:700)+i)*(roaring?6:petting?3.5:1.2)})`));
+  const blink=now%3800<130;
+  vis('happy',petting||(!roaring&&blink));vis('open',!petting&&!blink||roaring);
+  vis('angry',roaring||(!face&&rage>20));vis('roar',roaring);vis('smile',!roaring);
+  $('blush').setAttribute('opacity',joy/130);
+  $('fill').style.width=joy+'%';
+  $('mood').textContent=roaring?'TOO FAST.':rage>20?'careful. slower.':petting?(joy>85?'maximum purr. you are pride now.':joy>45?'prrrrrrr':'oh. that is nice.'):count?'why did you stop?':'he is waiting.';
+  if(purr&&ac)purr.gain.setTargetAtTime(petting&&!face?.12+joy/500:0,ac.currentTime,.12);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+<script>
+const G=$('games'),box=$('box');
+const FACE='<svg class="face" viewBox="-220 -220 440 440" aria-hidden="true"><use href="#lion"/></svg>';
+const NAMES=['nap time, freeze time','honey cookie','tug of mane','river stones'];
+let gen=0,run=false,step=null,t0=0,began=0,held=false;
+function beep(f,d=.12){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function later(fn,ms){const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)}
+function reset(){gen++;step=null;held=false;face=null;roarUntil=0}
+function screen(html){reset();box.innerHTML=html+'<button id="quit">back to petting</button>';$('quit').onclick=()=>{reset();G.hidden=true}}
+function on(id,fn){$(id).onclick=fn}
+function menu(){
+  screen('<h2>the lion games</h2>'+FACE+'<p>survive all four to earn the golden mane. one mistake and you are lunch.</p><button class="big" id="all">play all four</button><p>or practise one</p><div class="row">'+NAMES.map((n,i)=>`<button id="g${i}">${n}</button>`).join('')+'</div>');
+  on('all',()=>{run=true;began=performance.now();intro(0)});
+  NAMES.forEach((n,i)=>on('g'+i,()=>{run=false;intro(i)}));
+}
+const RULES=['hold the button to creep closer. let go before the lion wakes up. reach him in 40 seconds.','trace the dotted star in one go. stray off the line or lift your finger and it cracks.','tap as fast as you can. drag the knot to your side before the lion does.','watch the safe stones, then cross from the bottom up from memory.'];
+function intro(i){screen(`<p>game ${i+1} of 4</p><h2>${NAMES[i]}</h2>`+FACE+`<p>${RULES[i]}</p><button class="big" id="go">start</button>`);on('go',()=>{audio();[redLight,cookie,tug,stones][i]()})}
+function lose(i,why){
+  screen('<h2>you are out</h2>'+FACE+`<p>${why}</p><button class="big" id="again">try ${NAMES[i]} again</button><button id="menu">game menu</button>`);
+  face='roar';roarSound();run=false;on('again',()=>intro(i));on('menu',menu);
+}
+function win(i){
+  beep(660);later(()=>beep(990,.25),130);
+  if(run&&i<3)return intro(i+1);
+  const secs=Math.round((performance.now()-began)/1000),champ=run;
+  screen(`<h2>${champ?'golden mane champion':'you survived'}</h2>`+FACE+`<p>${champ?'all four games in '+secs+' seconds. the lion respects you.':NAMES[i]+' cleared.'}</p>`+(champ?'<button class="big" id="brag">copy my result</button>':'')+'<button id="menu">game menu</button>');
+  face='sleep';on('menu',menu);
+  if(champ)on('brag',()=>{const t=`i survived the lion games in ${secs}s 🦁👑`,b=$('brag'),no=()=>b.textContent=t;try{navigator.clipboard.writeText(t).then(()=>b.textContent='copied!',no)}catch(e){no()}});
+}
+function clock(limit,i,why){const left=limit-(performance.now()-t0)/1000;$('time').textContent=Math.max(0,Math.ceil(left))+'s';if(left<=0){lose(i,why);return false}return true}
+
+function redLight(){
+  screen('<h2 id="light"></h2>'+FACE+'<p id="time"></p><div id="track"><span id="me">🐾</span></div><button class="big" id="hold">hold to creep</button>');
+  let pos=0,state,until,redAt;t0=performance.now();
+  const set=(s,ms)=>{state=s;until=performance.now()+ms;if(s==='red')redAt=performance.now();face=s==='red'?null:'sleep';
+    $('light').textContent={green:'zzz... go',warn:'ear twitch!',red:'HE IS AWAKE'}[s];G.style.background={green:'#b7e36b',warn:'#ffd36b',red:'#ff8a75'}[s];beep({green:520,warn:700,red:220}[s])};
+  set('green',2200);
+  const h=$('hold');h.onpointerdown=e=>{e.preventDefault();held=true};h.onpointerup=h.onpointerleave=h.onpointercancel=()=>held=false;
+  h.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();held=true}};h.onkeyup=()=>held=false;
+  step=(now,dt)=>{
+    if(!clock(40,0,'too slow. he woke up hungry.'))return;
+    if(now>until){if(state==='green')set('warn',500);else if(state==='warn')set('red',1100+Math.random()*1200);else set('green',900+Math.random()*2200)}
+    if(held&&state==='red'&&now-redAt>180)return lose(0,'he saw you move.');
+    if(held&&state!=='red')pos+=dt*8;
+    $('me').style.bottom=Math.min(86,pos*.86)+'%';
+    if(pos>=100)win(0);
+  };
+}
+
+function cookie(){
+  screen('<h2>honey cookie</h2><p id="time"></p><canvas id="cookie" width="600" height="600"></canvas><p id="msg">start anywhere on the dotted line</p>');
+  const c=$('cookie'),x=c.getContext('2d'),pts=[];
+  const V=[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?105:215;return[300+r*Math.cos(a),300+r*Math.sin(a)]});
+  V.forEach((a,i)=>{const b=V[(i+1)%10];for(let k=0;k<14;k++)pts.push([a[0]+(b[0]-a[0])*k/14,a[1]+(b[1]-a[1])*k/14])});
+  window.cookiePoints=pts;
+  x.fillStyle='#d98e2b';x.strokeStyle='#3b1d0f';x.lineWidth=8;x.beginPath();x.arc(300,300,280,0,7);x.fill();x.stroke();
+  x.setLineDash([12,14]);x.beginPath();V.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.stroke();x.setLineDash([]);
+  const hit=new Set();let drawing=false,prev;t0=0;
+  const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+  const near=q=>{let best=1e9;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best)best=d;if(d<24)hit.add(i)});return best};
+  c.onpointerdown=e=>{const q=at(e);if(near(q)>30){hit.clear();$('msg').textContent='start on the dotted line';return}drawing=true;prev=q;t0=t0||performance.now()};
+  c.onpointermove=e=>{if(!drawing)return;const q=at(e),n=Math.ceil(Math.hypot(q[0]-prev[0],q[1]-prev[1])/10)||1;
+    for(let k=1;k<=n;k++)if(near([prev[0]+(q[0]-prev[0])*k/n,prev[1]+(q[1]-prev[1])*k/n])>34)return lose(1,'crack. the cookie broke.');
+    x.strokeStyle='#fff8e4';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(...prev);x.lineTo(...q);x.stroke();prev=q;
+    $('msg').textContent=Math.round(hit.size/pts.length*100)+'% carved';
+    if(hit.size>=pts.length*.96){drawing=false;win(1)}};
+  c.onpointerup=c.onpointercancel=()=>{if(drawing)lose(1,'you lifted your finger. crack.')};
+  step=()=>{if(t0)clock(40,1,'the honey went soft.')};
+}
+
+function tug(){
+  screen('<h2>tug of mane</h2>'+FACE+'<p id="time"></p><div id="rope"><i id="knot"></i></div><div class="ends"><b>lion</b><b>you</b></div><button class="big" id="pull">PULL!</button>');
+  let k=50;t0=performance.now();
+  const pull=()=>{k+=3.2;beep(300+k*3,.05)};
+  $('pull').onpointerdown=e=>{e.preventDefault();pull()};
+  $('pull').onkeydown=e=>{if((e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)pull()}};
+  step=(now,dt)=>{
+    if(!clock(20,2,'the rope is his now.'))return;
+    k-=dt*(13+(Math.sin(now/700)>.5?9:0));
+    $('knot').style.left=Math.max(0,Math.min(100,k))+'%';
+    if(k>=90)win(2);else if(k<=10)lose(2,'dragged into the den.');
+  };
+}
+
+function stones(){
+  screen('<h2>river stones</h2><p id="msg">memorise the green stones</p><div id="stones"></div>');
+  const path=[...Array(6)].map(()=>Math.random()<.5?0:1);window.stonePath=path;
+  const cells=[];let row=0,ready=false;
+  for(let r=5;r>=0;r--)for(let s=0;s<2;s++){const b=document.createElement('button');b.id=`s${r}-${s}`;b.setAttribute('aria-label',`row ${r+1}, ${s?'right':'left'} stone`);$('stones').appendChild(b);cells.push([b,r,s]);
+    b.onclick=()=>{if(!ready||r!==row)return;if(path[r]!==s){ready=false;b.className='bad';b.textContent='splash';beep(120,.4);later(()=>lose(3,'the stone sank.'),700);return}
+      b.className='safe';b.textContent='🐾';beep(400+row*80);if(++row===6){ready=false;later(()=>win(3),500)}};
+    if(path[r]===s)b.className='safe';}
+  later(()=>{cells.forEach(([b])=>b.className='');ready=true;$('msg').textContent='cross from the bottom row up'},3500);
+}
+
+on('play',()=>{audio();G.hidden=false;menu()});
+let gp=performance.now();
+(function loop(now){const dt=Math.min(.05,Math.max(0,(now-gp)/1000));gp=now;if(!G.hidden){if(!step)G.style.background='';if(step)step(performance.now(),dt)}requestAnimationFrame(loop)})(gp);
+</script>
+</body>
+</html>
